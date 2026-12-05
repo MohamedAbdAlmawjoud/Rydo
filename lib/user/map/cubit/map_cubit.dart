@@ -18,10 +18,8 @@ class MapCubit extends Cubit<MapState> {
       final position = await _location.getCurrentLocation();
       if (isClosed) return;
 
-      // Show the marker and move the camera immediately...
       emit(state.copyWith(status: MapStatus.ready, start: position));
 
-      // ...then fill in the place name when it arrives.
       final name = await _placeName(position);
       if (isClosed) return;
       emit(state.copyWith(startName: name));
@@ -34,7 +32,53 @@ class MapCubit extends Cubit<MapState> {
     }
   }
 
-  /// A failed name lookup should never break the app.
+  Future<void> selectDestination(LatLng point, {String? name}) async {
+    if (state.start == null) return;
+
+    emit(state.withDestination(point, name: name));
+    if (name != null) return;
+
+    final resolved = await _placeName(point);
+    if (isClosed || state.destination != point) return;
+    emit(state.copyWith(destinationName: resolved));
+  }
+
+  Future<void> search(String query) async {
+    final text = query.trim();
+    if (text.isEmpty) {
+      clearSearch();
+      return;
+    }
+
+    emit(state.copyWith(
+      searchStatus: SearchStatus.searching,
+      searchResults: const [],
+    ));
+    try {
+      final results = await _geocoding.search(text, near: state.start);
+      if (isClosed) return;
+      emit(state.copyWith(
+        searchStatus: SearchStatus.done,
+        searchResults: results,
+      ));
+    } catch (_) {
+      if (isClosed) return;
+      emit(state.copyWith(
+        searchStatus: SearchStatus.failed,
+        searchResults: const [],
+      ));
+    }
+  }
+
+  void clearSearch() => emit(state.copyWith(
+        searchStatus: SearchStatus.idle,
+        searchResults: const [],
+      ));
+
+  
+  void clear() => emit(state.withoutDestination());
+
+  
   Future<String> _placeName(LatLng point) async {
     try {
       return await _geocoding.reverse(point);

@@ -5,13 +5,16 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:rydo/core/constants/app_constants.dart';
+import 'package:rydo/core/models/place.dart';
+import 'package:rydo/core/services/geocoding_service.dart';
 import 'package:rydo/core/services/location_service.dart';
 import 'package:rydo/core/theme/app_colors.dart';
+import 'package:rydo/core/widgets/place_card.dart';
 import 'package:rydo/core/widgets/rydo_map.dart';
 import 'package:rydo/user/map/cubit/map_cubit.dart';
 import 'package:rydo/user/map/cubit/map_state.dart';
-
-import 'package:rydo/core/services/geocoding_service.dart';
+import 'package:rydo/user/map/widgets/destination_search_bar.dart';
+import 'package:rydo/user/map/widgets/search_results_list.dart';
 
 class MapScreen extends StatelessWidget {
   const MapScreen({super.key});
@@ -37,85 +40,145 @@ class _MapView extends StatefulWidget {
 
 class _MapViewState extends State<_MapView> {
   final _mapController = MapController();
+  final _searchController = TextEditingController();
 
   @override
   void dispose() {
     _mapController.dispose();
+    _searchController.dispose();
     super.dispose();
   }
 
   Marker _startMarker(LatLng point) => Marker(
-    point: point,
-    width: 44,
-    height: 44,
-    child: const Icon(Icons.my_location, color: AppColors.green, size: 36),
-  );
+        point: point,
+        width: 44,
+        height: 44,
+        child: const Icon(Icons.my_location, color: AppColors.green, size: 36),
+      );
+
+  Marker _destinationMarker(LatLng point) => Marker(
+        point: point,
+        width: 44,
+        height: 44,
+        alignment: Alignment.topCenter, // pin tip sits on the point
+        child: const Icon(Icons.location_on, color: AppColors.red, size: 44),
+      );
+
+  void _onMapTap(LatLng point) {
+    FocusScope.of(context).unfocus();
+    context.read<MapCubit>().selectDestination(point);
+  }
+
+  void _onPlaceSelected(Place place) {
+    FocusScope.of(context).unfocus();
+    context.read<MapCubit>().selectDestination(place.point, name: place.name);
+    _mapController.move(place.point, AppConstants.defaultZoom);
+  }
+
+  void _clearAll() {
+    FocusScope.of(context).unfocus();
+    _searchController.clear();
+    context.read<MapCubit>().clear();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: BlocConsumer<MapCubit, MapState>(
-        listenWhen: (prev, curr) =>
-            prev.status != curr.status && curr.status == MapStatus.ready,
-        listener: (context, state) {
-          // Move the camera to the user's location once it is found.
-          _mapController.move(state.start!, AppConstants.defaultZoom);
-        },
-        builder: (context, state) {
-          return Stack(
-            children: [
-              RydoMap(
-                controller: _mapController,
-                markers: [if (state.start != null) _startMarker(state.start!)],
-              ),
-              Positioned.fill(
-                child: SafeArea(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        if (state.start != null)
-                          FloatingActionButton.small(
-                            heroTag: 'recenter',
-                            backgroundColor: Colors.white,
-                            onPressed: () => _mapController.move(
-                              state.start!,
-                              AppConstants.defaultZoom,
-                            ),
-                            child: const Icon(
-                              Icons.my_location,
-                              color: AppColors.blue,
-                            ),
+      body: MultiBlocListener(
+        listeners: [
+          // Move the camera to the user once the location is found.
+          BlocListener<MapCubit, MapState>(
+            listenWhen: (prev, curr) =>
+                prev.status != curr.status && curr.status == MapStatus.ready,
+            listener: (context, state) {
+              _mapController.move(state.start!, AppConstants.defaultZoom);
+            },
+          ),
+          // Keep the search bar text in sync with the chosen destination.
+          BlocListener<MapCubit, MapState>(
+            listenWhen: (prev, curr) =>
+                prev.destinationName != curr.destinationName,
+            listener: (context, state) {
+              _searchController.text = state.destinationName ?? '';
+            },
+          ),
+        ],
+        child: BlocBuilder<MapCubit, MapState>(
+          builder: (context, state) {
+            return Stack(
+              children: [
+                RydoMap(
+                  controller: _mapController,
+                  onTap: _onMapTap,
+                  markers: [
+                    if (state.start != null) _startMarker(state.start!),
+                    if (state.destination != null)
+                      _destinationMarker(state.destination!),
+                  ],
+                ),
+                Positioned.fill(
+                  child: SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          DestinationSearchBar(
+                            controller: _searchController,
+                            enabled: state.start != null,
+                            onSubmitted: (text) =>
+                                context.read<MapCubit>().search(text),
+                            onClear: _clearAll,
                           ),
-                        const SizedBox(height: 12),
-                        SizedBox(
-                          width: double.infinity,
-                          child: _BottomCard(state: state),
-                        ),
-                      ],
+                          SearchResultsList(
+                            status: state.searchStatus,
+                            results: state.searchResults,
+                            onSelected: _onPlaceSelected,
+                          ),
+                          const Spacer(),
+                          if (state.start != null)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: FloatingActionButton.small(
+                                heroTag: 'recenter',
+                                backgroundColor: Colors.white,
+                                onPressed: () => _mapController.move(
+                                  state.start!,
+                                  AppConstants.defaultZoom,
+                                ),
+                                child: const Icon(
+                                  Icons.my_location,
+                                  color: AppColors.blue,
+                                ),
+                              ),
+                            ),
+                          const SizedBox(height: 12),
+                          _BottomCard(state: state, onClear: _clearAll),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
 }
 
 class _BottomCard extends StatelessWidget {
-  const _BottomCard({required this.state});
+  const _BottomCard({required this.state, required this.onClear});
 
   final MapState state;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
     return Card(
       elevation: 6,
+      margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -145,7 +208,9 @@ class _BottomCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Location permission is needed to show where you are.'),
+            const Text(
+              'Location permission is needed to show where you are.',
+            ),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: Geolocator.openAppSettings,
@@ -172,26 +237,40 @@ class _BottomCard extends StatelessWidget {
           ],
         );
 
-      default: // ready, routing, routed (extended in later steps)
-        return Row(
+      default: // ready, routing, routed (routing details come in later steps)
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.circle, color: AppColors.green, size: 14),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'You are here',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    state.startName ?? 'Finding place name...',
-                    style: const TextStyle(color: AppColors.grey),
-                  ),
-                ],
-              ),
+            PlaceCard(
+              icon: Icons.circle,
+              iconSize: 14,
+              color: AppColors.green,
+              label: 'You are here',
+              name: state.startName ?? 'Finding place name...',
             ),
+            if (state.destination == null)
+              const Padding(
+                padding: EdgeInsets.only(top: 12),
+                child: Text(
+                  'Tap the map or search to choose a destination',
+                  style: TextStyle(color: AppColors.grey),
+                ),
+              )
+            else ...[
+              const SizedBox(height: 12),
+              PlaceCard(
+                icon: Icons.location_on,
+                color: AppColors.red,
+                label: 'Destination',
+                name: state.destinationName ?? 'Finding place name...',
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: onClear,
+                child: const Text('Clear'),
+              ),
+            ],
           ],
         );
     }

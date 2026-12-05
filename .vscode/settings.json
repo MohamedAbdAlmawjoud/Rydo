@@ -8,6 +8,7 @@
         "neighbourhood",
         "nominatim",
         "Nominatim's",
-        "openstreetmap"
+        "openstreetmap",
+        "viewbox"
     ]
 }
