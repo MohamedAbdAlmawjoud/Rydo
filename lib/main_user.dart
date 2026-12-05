@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'core/services/location_service.dart';
-import 'user/user_app.dart';
+import 'package:rydo/core/services/geocoding_service.dart';
+import 'package:rydo/core/services/location_service.dart';
+import 'package:rydo/user/user_app.dart';
 
 void main() {
   runApp(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider(create: (_) => LocationService()),
+        RepositoryProvider(create: (_) => GeocodingService()),
       ],
       child: const UserApp(),
     ),

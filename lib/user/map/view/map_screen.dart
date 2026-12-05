@@ -11,13 +11,18 @@ import 'package:rydo/core/widgets/rydo_map.dart';
 import 'package:rydo/user/map/cubit/map_cubit.dart';
 import 'package:rydo/user/map/cubit/map_state.dart';
 
+import 'package:rydo/core/services/geocoding_service.dart';
+
 class MapScreen extends StatelessWidget {
   const MapScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => MapCubit(context.read<LocationService>())..init(),
+      create: (context) => MapCubit(
+        context.read<LocationService>(),
+        context.read<GeocodingService>(),
+      )..init(),
       child: const _MapView(),
     );
   }
@@ -40,15 +45,11 @@ class _MapViewState extends State<_MapView> {
   }
 
   Marker _startMarker(LatLng point) => Marker(
-        point: point,
-        width: 44,
-        height: 44,
-        child: const Icon(
-          Icons.my_location,
-          color: AppColors.green,
-          size: 36,
-        ),
-      );
+    point: point,
+    width: 44,
+    height: 44,
+    child: const Icon(Icons.my_location, color: AppColors.green, size: 36),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -65,9 +66,7 @@ class _MapViewState extends State<_MapView> {
             children: [
               RydoMap(
                 controller: _mapController,
-                markers: [
-                  if (state.start != null) _startMarker(state.start!),
-                ],
+                markers: [if (state.start != null) _startMarker(state.start!)],
               ),
               Positioned.fill(
                 child: SafeArea(
@@ -146,9 +145,7 @@ class _BottomCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Location permission is needed to show where you are.',
-            ),
+            const Text('Location permission is needed to show where you are.'),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: Geolocator.openAppSettings,
@@ -176,7 +173,6 @@ class _BottomCard extends StatelessWidget {
         );
 
       default: // ready, routing, routed (extended in later steps)
-        final p = state.start;
         return Row(
           children: [
             const Icon(Icons.circle, color: AppColors.green, size: 14),
@@ -189,13 +185,10 @@ class _BottomCard extends StatelessWidget {
                     'You are here',
                     style: TextStyle(fontWeight: FontWeight.w600),
                   ),
-                  // The place name replaces this in Step 1.4
-                  if (p != null)
-                    Text(
-                      '${p.latitude.toStringAsFixed(4)}, '
-                      '${p.longitude.toStringAsFixed(4)}',
-                      style: const TextStyle(color: AppColors.grey),
-                    ),
+                  Text(
+                    state.startName ?? 'Finding place name...',
+                    style: const TextStyle(color: AppColors.grey),
+                  ),
                 ],
               ),
             ),
