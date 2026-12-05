@@ -3,11 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:rydo/core/models/route_result.dart';
 import 'package:rydo/core/theme/app_colors.dart';
 import 'package:rydo/core/utils/formatters.dart';
+import 'package:rydo/core/utils/pricing.dart';
 
 import 'place_card.dart';
 
-/// Shows the start place, the destination place, and either the route
-/// summary, a loading indicator, or an error with a retry button.
 class RouteInfoCard extends StatelessWidget {
   const RouteInfoCard({
     super.key,
@@ -18,6 +17,7 @@ class RouteInfoCard extends StatelessWidget {
     required this.errorMessage,
     required this.onRetry,
     required this.onClear,
+    this.onRequest,
   });
 
   final String? startName;
@@ -27,9 +27,15 @@ class RouteInfoCard extends StatelessWidget {
   final String? errorMessage;
   final VoidCallback onRetry;
   final VoidCallback onClear;
+  final VoidCallback? onRequest;
 
   @override
   Widget build(BuildContext context) {
+    final canRequest = onRequest != null &&
+        route != null &&
+        !isLoading &&
+        errorMessage == null;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,6 +61,16 @@ class RouteInfoCard extends StatelessWidget {
         const SizedBox(height: 16),
         _summary(),
         const SizedBox(height: 12),
+        if (canRequest) ...[
+          ElevatedButton(
+            onPressed: onRequest,
+            child: Text(
+              'Request Ride · '
+              '${formatPrice(calculatePrice(route!.distanceMeters))}',
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         OutlinedButton(
           onPressed: onClear,
           style: OutlinedButton.styleFrom(

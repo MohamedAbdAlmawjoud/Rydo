@@ -1,8 +1,8 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:rydo/core/constants/app_constants.dart';
 import 'package:rydo/core/models/place.dart';
@@ -11,13 +11,14 @@ import 'package:rydo/core/services/location_service.dart';
 import 'package:rydo/core/services/routing_service.dart';
 import 'package:rydo/core/theme/app_colors.dart';
 import 'package:rydo/core/widgets/place_card.dart';
+import 'package:rydo/core/widgets/route_info_card.dart';
 import 'package:rydo/core/widgets/rydo_map.dart';
 import 'package:rydo/user/map/cubit/map_cubit.dart';
 import 'package:rydo/user/map/cubit/map_state.dart';
 import 'package:rydo/user/map/widgets/destination_search_bar.dart';
 import 'package:rydo/user/map/widgets/search_results_list.dart';
-
-import '../../../core/widgets/route_info_card.dart';
+import 'package:rydo/user/ride/cubit/ride_cubit.dart';
+import 'package:rydo/user/ride/view/ride_screen.dart';
 
 class MapScreen extends StatelessWidget {
   const MapScreen({super.key});
@@ -54,19 +55,19 @@ class _MapViewState extends State<_MapView> {
   }
 
   Marker _startMarker(LatLng point) => Marker(
-    point: point,
-    width: 44,
-    height: 44,
-    child: const Icon(Icons.my_location, color: AppColors.green, size: 36),
-  );
+        point: point,
+        width: 44,
+        height: 44,
+        child: const Icon(Icons.my_location, color: AppColors.green, size: 36),
+      );
 
   Marker _destinationMarker(LatLng point) => Marker(
-    point: point,
-    width: 44,
-    height: 44,
-    alignment: Alignment.topCenter, // pin tip sits on the point
-    child: const Icon(Icons.location_on, color: AppColors.red, size: 44),
-  );
+        point: point,
+        width: 44,
+        height: 44,
+        alignment: Alignment.topCenter, // pin tip sits on the point
+        child: const Icon(Icons.location_on, color: AppColors.red, size: 44),
+      );
 
   void _onMapTap(LatLng point) {
     FocusScope.of(context).unfocus();
@@ -82,6 +83,29 @@ class _MapViewState extends State<_MapView> {
     FocusScope.of(context).unfocus();
     _searchController.clear();
     context.read<MapCubit>().clear();
+  }
+
+  Future<void> _requestRide(MapState state) async {
+    final start = state.start;
+    final destination = state.destination;
+    final route = state.route;
+    if (start == null || destination == null || route == null) return;
+
+    context.read<RideCubit>().request(
+          pickup: start,
+          pickupName: state.startName ?? 'Unknown place',
+          dropoff: destination,
+          dropoffName: state.destinationName ?? 'Unknown place',
+          distanceM: route.distanceMeters,
+        );
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const RideScreen()),
+    );
+
+    // Back from the ride: reset the map for a new trip.
+    if (!mounted) return;
+    _clearAll();
   }
 
   @override
@@ -108,7 +132,7 @@ class _MapViewState extends State<_MapView> {
                 CameraFit.coordinates(
                   coordinates: route.points,
                   // room for the search bar (top) and the card (bottom)
-                  padding: const EdgeInsets.fromLTRB(48, 160, 48, 380),
+                  padding: const EdgeInsets.fromLTRB(48, 160, 48, 420),
                   maxZoom: 17,
                 ),
               );
@@ -183,7 +207,11 @@ class _MapViewState extends State<_MapView> {
                               ),
                             ),
                           const SizedBox(height: 12),
-                          _BottomCard(state: state, onClear: _clearAll),
+                          _BottomCard(
+                            state: state,
+                            onClear: _clearAll,
+                            onRequest: () => _requestRide(state),
+                          ),
                         ],
                       ),
                     ),
@@ -199,10 +227,15 @@ class _MapViewState extends State<_MapView> {
 }
 
 class _BottomCard extends StatelessWidget {
-  const _BottomCard({required this.state, required this.onClear});
+  const _BottomCard({
+    required this.state,
+    required this.onClear,
+    required this.onRequest,
+  });
 
   final MapState state;
   final VoidCallback onClear;
+  final VoidCallback onRequest;
 
   @override
   Widget build(BuildContext context) {
@@ -238,7 +271,9 @@ class _BottomCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Location permission is needed to show where you are.'),
+            const Text(
+              'Location permission is needed to show where you are.',
+            ),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: Geolocator.openAppSettings,
@@ -299,6 +334,7 @@ class _BottomCard extends StatelessWidget {
               : null,
           onRetry: () => context.read<MapCubit>().retryRoute(),
           onClear: onClear,
+          onRequest: onRequest,
         );
     }
   }

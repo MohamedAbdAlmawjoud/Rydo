@@ -14,3 +14,6 @@ String formatDuration(double seconds) {
   final rest = minutes % 60;
   return rest == 0 ? '$hours h' : '$hours h $rest min';
 }
+
+/// 64.0 -> "64 EGP"
+String formatPrice(double price) => '${price.round()} EGP';
