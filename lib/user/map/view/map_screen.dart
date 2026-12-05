@@ -8,6 +8,7 @@ import 'package:rydo/core/constants/app_constants.dart';
 import 'package:rydo/core/models/place.dart';
 import 'package:rydo/core/services/geocoding_service.dart';
 import 'package:rydo/core/services/location_service.dart';
+import 'package:rydo/core/services/routing_service.dart';
 import 'package:rydo/core/theme/app_colors.dart';
 import 'package:rydo/core/widgets/place_card.dart';
 import 'package:rydo/core/widgets/rydo_map.dart';
@@ -25,6 +26,7 @@ class MapScreen extends StatelessWidget {
       create: (context) => MapCubit(
         context.read<LocationService>(),
         context.read<GeocodingService>(),
+        context.read<RoutingService>(),
       )..init(),
       child: const _MapView(),
     );
@@ -72,7 +74,6 @@ class _MapViewState extends State<_MapView> {
   void _onPlaceSelected(Place place) {
     FocusScope.of(context).unfocus();
     context.read<MapCubit>().selectDestination(place.point, name: place.name);
-    _mapController.move(place.point, AppConstants.defaultZoom);
   }
 
   void _clearAll() {
@@ -94,6 +95,23 @@ class _MapViewState extends State<_MapView> {
               _mapController.move(state.start!, AppConstants.defaultZoom);
             },
           ),
+          // Zoom so the whole route is visible once it arrives.
+          BlocListener<MapCubit, MapState>(
+            listenWhen: (prev, curr) =>
+                prev.status != curr.status && curr.status == MapStatus.routed,
+            listener: (context, state) {
+              final route = state.route;
+              if (route == null) return;
+              _mapController.fitCamera(
+                CameraFit.coordinates(
+                  coordinates: route.points,
+                  // room for the search bar (top) and the card (bottom)
+                  padding: const EdgeInsets.fromLTRB(48, 160, 48, 300),
+                  maxZoom: 17,
+                ),
+              );
+            },
+          ),
           // Keep the search bar text in sync with the chosen destination.
           BlocListener<MapCubit, MapState>(
             listenWhen: (prev, curr) =>
@@ -110,6 +128,16 @@ class _MapViewState extends State<_MapView> {
                 RydoMap(
                   controller: _mapController,
                   onTap: _onMapTap,
+                  polylines: [
+                    if (state.route != null)
+                      Polyline(
+                        points: state.route!.points,
+                        strokeWidth: 5,
+                        color: AppColors.blue,
+                        borderStrokeWidth: 2,
+                        borderColor: Colors.white,
+                      ),
+                  ],
                   markers: [
                     if (state.start != null) _startMarker(state.start!),
                     if (state.destination != null)
@@ -237,7 +265,7 @@ class _BottomCard extends StatelessWidget {
           ],
         );
 
-      default: // ready, routing, routed (routing details come in later steps)
+      default: // ready, routing, routed, routeError
         return Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -265,6 +293,33 @@ class _BottomCard extends StatelessWidget {
                 label: 'Destination',
                 name: state.destinationName ?? 'Finding place name...',
               ),
+              if (state.status == MapStatus.routing)
+                const Padding(
+                  padding: EdgeInsets.only(top: 12),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      SizedBox(width: 12),
+                      Text('Finding the best route...'),
+                    ],
+                  ),
+                ),
+              if (state.status == MapStatus.routeError) ...[
+                const SizedBox(height: 12),
+                Text(
+                  state.error ?? 'Could not get the route.',
+                  style: const TextStyle(color: AppColors.red),
+                ),
+                const SizedBox(height: 8),
+                ElevatedButton(
+                  onPressed: () => context.read<MapCubit>().retryRoute(),
+                  child: const Text('Try again'),
+                ),
+              ],
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: onClear,

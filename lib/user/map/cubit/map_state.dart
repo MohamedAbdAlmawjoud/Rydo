@@ -10,6 +10,7 @@ enum MapStatus {
   ready,
   routing,
   routed,
+  routeError,
   permissionDenied,
   error,
 }
