@@ -33,7 +33,15 @@ class _RideMapViewState extends State<RideMapView> {
   @override
   void didUpdateWidget(covariant RideMapView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.ride.status != widget.ride.status) {
+
+    final statusChanged = oldWidget.ride.status != widget.ride.status;
+    final firstDriverFix =
+        oldWidget.ride.driverLocation == null &&
+        widget.ride.driverLocation != null;
+
+    // Re-fit when the status changes and when the car appears for the
+    // first time, so the approaching driver is inside the visible map.
+    if (statusChanged || firstDriverFix) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _fit());
     }
   }
@@ -46,9 +54,10 @@ class _RideMapViewState extends State<RideMapView> {
 
   Future<void> _loadRoute() async {
     try {
-      final result = await context
-          .read<RoutingService>()
-          .getShortestRoute(widget.ride.pickup, widget.ride.dropoff);
+      final result = await context.read<RoutingService>().getShortestRoute(
+        widget.ride.pickup,
+        widget.ride.dropoff,
+      );
       if (!mounted) return;
       setState(() => _route = result.points);
       WidgetsBinding.instance.addPostFrameCallback((_) => _fit());
@@ -57,16 +66,33 @@ class _RideMapViewState extends State<RideMapView> {
     }
   }
 
+    /// While searching, the camera stays centered on the pickup point
+  /// (that is where the radar is drawn). Afterwards:
+  /// - driver approaching: show the car and the pickup point
+  /// - arrived / in progress: show the whole trip
   void _fit() {
-    if (!mounted || _route.isEmpty) return;
+    if (!mounted) return;
     if (widget.ride.status == RideStatus.requested) return;
+
+    final points = _fitPoints();
+    if (points.isEmpty) return;
+
     _controller.fitCamera(
       CameraFit.coordinates(
-        coordinates: _route,
+        coordinates: points,
         padding: const EdgeInsets.fromLTRB(48, 100, 48, 340),
         maxZoom: 17,
       ),
     );
+  }
+
+  List<LatLng> _fitPoints() {
+    final ride = widget.ride;
+    if (ride.status == RideStatus.accepted) {
+      final driver = ride.driverLocation;
+      return [?driver, ride.pickup];
+    }
+    return _route;
   }
 
   @override
