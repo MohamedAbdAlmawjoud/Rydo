@@ -1,6 +1,13 @@
 {
     "cSpell.words": [
+        "addressdetails",
+        "APPL",
+        "geolocator",
+        "jsonv",
+        "latlong",
+        "neighbourhood",
         "nominatim",
-        "Nominatim's"
+        "Nominatim's",
+        "openstreetmap"
     ]
 }
