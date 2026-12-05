@@ -7,11 +7,12 @@ import 'package:rydo/core/services/geocoding_service.dart';
 import 'package:rydo/core/services/location_service.dart';
 import 'package:rydo/core/services/routing_service.dart';
 import 'package:rydo/core/utils/exceptions.dart';
+
 import 'map_state.dart';
 
 class MapCubit extends Cubit<MapState> {
   MapCubit(this._location, this._geocoding, this._routing)
-      : super(const MapState());
+    : super(const MapState());
 
   final LocationService _location;
   final GeocodingService _geocoding;
@@ -55,10 +56,12 @@ class MapCubit extends Cubit<MapState> {
       emit(state.copyWith(status: MapStatus.routed, route: route));
     } catch (e) {
       if (isClosed || state.destination != point) return;
-      emit(state.copyWith(
-        status: MapStatus.routeError,
-        error: _routeErrorMessage(e),
-      ));
+      emit(
+        state.copyWith(
+          status: MapStatus.routeError,
+          error: _routeErrorMessage(e),
+        ),
+      );
     }
   }
 
@@ -75,30 +78,32 @@ class MapCubit extends Cubit<MapState> {
       return;
     }
 
-    emit(state.copyWith(
-      searchStatus: SearchStatus.searching,
-      searchResults: const [],
-    ));
+    emit(
+      state.copyWith(
+        searchStatus: SearchStatus.searching,
+        searchResults: const [],
+      ),
+    );
     try {
       final results = await _geocoding.search(text, near: state.start);
       if (isClosed) return;
-      emit(state.copyWith(
-        searchStatus: SearchStatus.done,
-        searchResults: results,
-      ));
+      emit(
+        state.copyWith(searchStatus: SearchStatus.done, searchResults: results),
+      );
     } catch (_) {
       if (isClosed) return;
-      emit(state.copyWith(
-        searchStatus: SearchStatus.failed,
-        searchResults: const [],
-      ));
+      emit(
+        state.copyWith(
+          searchStatus: SearchStatus.failed,
+          searchResults: const [],
+        ),
+      );
     }
   }
 
-  void clearSearch() => emit(state.copyWith(
-        searchStatus: SearchStatus.idle,
-        searchResults: const [],
-      ));
+  void clearSearch() => emit(
+    state.copyWith(searchStatus: SearchStatus.idle, searchResults: const []),
+  );
 
   /// Removes the destination, the route, and the search results.
   void clear() => emit(state.withoutDestination());

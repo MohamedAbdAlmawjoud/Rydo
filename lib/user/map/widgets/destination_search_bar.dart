@@ -32,14 +32,13 @@ class DestinationSearchBar extends StatelessWidget {
             valueListenable: controller,
             builder: (_, value, _) => value.text.isEmpty
                 ? const SizedBox.shrink()
-                : IconButton(
-                    icon: const Icon(Icons.close),
-                    onPressed: onClear,
-                  ),
+                : IconButton(icon: const Icon(Icons.close), onPressed: onClear),
           ),
           border: InputBorder.none,
-          contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 16,
+          ),
         ),
       ),
     );

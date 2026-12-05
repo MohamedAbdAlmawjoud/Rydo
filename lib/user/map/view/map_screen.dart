@@ -17,6 +17,8 @@ import 'package:rydo/user/map/cubit/map_state.dart';
 import 'package:rydo/user/map/widgets/destination_search_bar.dart';
 import 'package:rydo/user/map/widgets/search_results_list.dart';
 
+import '../../../core/widgets/route_info_card.dart';
+
 class MapScreen extends StatelessWidget {
   const MapScreen({super.key});
 
@@ -52,19 +54,19 @@ class _MapViewState extends State<_MapView> {
   }
 
   Marker _startMarker(LatLng point) => Marker(
-        point: point,
-        width: 44,
-        height: 44,
-        child: const Icon(Icons.my_location, color: AppColors.green, size: 36),
-      );
+    point: point,
+    width: 44,
+    height: 44,
+    child: const Icon(Icons.my_location, color: AppColors.green, size: 36),
+  );
 
   Marker _destinationMarker(LatLng point) => Marker(
-        point: point,
-        width: 44,
-        height: 44,
-        alignment: Alignment.topCenter, // pin tip sits on the point
-        child: const Icon(Icons.location_on, color: AppColors.red, size: 44),
-      );
+    point: point,
+    width: 44,
+    height: 44,
+    alignment: Alignment.topCenter, // pin tip sits on the point
+    child: const Icon(Icons.location_on, color: AppColors.red, size: 44),
+  );
 
   void _onMapTap(LatLng point) {
     FocusScope.of(context).unfocus();
@@ -106,7 +108,7 @@ class _MapViewState extends State<_MapView> {
                 CameraFit.coordinates(
                   coordinates: route.points,
                   // room for the search bar (top) and the card (bottom)
-                  padding: const EdgeInsets.fromLTRB(48, 160, 48, 300),
+                  padding: const EdgeInsets.fromLTRB(48, 160, 48, 380),
                   maxZoom: 17,
                 ),
               );
@@ -236,9 +238,7 @@ class _BottomCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Location permission is needed to show where you are.',
-            ),
+            const Text('Location permission is needed to show where you are.'),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: Geolocator.openAppSettings,
@@ -266,67 +266,39 @@ class _BottomCard extends StatelessWidget {
         );
 
       default: // ready, routing, routed, routeError
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            PlaceCard(
-              icon: Icons.circle,
-              iconSize: 14,
-              color: AppColors.green,
-              label: 'You are here',
-              name: state.startName ?? 'Finding place name...',
-            ),
-            if (state.destination == null)
+        if (state.destination == null) {
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PlaceCard(
+                icon: Icons.circle,
+                iconSize: 14,
+                color: AppColors.green,
+                label: 'You are here',
+                name: state.startName ?? 'Finding place name...',
+              ),
               const Padding(
                 padding: EdgeInsets.only(top: 12),
                 child: Text(
                   'Tap the map or search to choose a destination',
                   style: TextStyle(color: AppColors.grey),
                 ),
-              )
-            else ...[
-              const SizedBox(height: 12),
-              PlaceCard(
-                icon: Icons.location_on,
-                color: AppColors.red,
-                label: 'Destination',
-                name: state.destinationName ?? 'Finding place name...',
-              ),
-              if (state.status == MapStatus.routing)
-                const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                      SizedBox(width: 12),
-                      Text('Finding the best route...'),
-                    ],
-                  ),
-                ),
-              if (state.status == MapStatus.routeError) ...[
-                const SizedBox(height: 12),
-                Text(
-                  state.error ?? 'Could not get the route.',
-                  style: const TextStyle(color: AppColors.red),
-                ),
-                const SizedBox(height: 8),
-                ElevatedButton(
-                  onPressed: () => context.read<MapCubit>().retryRoute(),
-                  child: const Text('Try again'),
-                ),
-              ],
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: onClear,
-                child: const Text('Clear'),
               ),
             ],
-          ],
+          );
+        }
+
+        return RouteInfoCard(
+          startName: state.startName,
+          destinationName: state.destinationName,
+          route: state.route,
+          isLoading: state.status == MapStatus.routing,
+          errorMessage: state.status == MapStatus.routeError
+              ? (state.error ?? 'Could not get the route.')
+              : null,
+          onRetry: () => context.read<MapCubit>().retryRoute(),
+          onClear: onClear,
         );
     }
   }

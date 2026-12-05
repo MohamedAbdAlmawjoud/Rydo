@@ -11,8 +11,8 @@ class RoutingService {
   static const _timeout = Duration(seconds: 15);
 
   Future<RouteResult> getShortestRoute(LatLng from, LatLng to) async {
-    
-    final coordinates = '${from.longitude},${from.latitude};'
+    final coordinates =
+        '${from.longitude},${from.latitude};'
         '${to.longitude},${to.latitude}';
 
     final uri = Uri.https(_host, '/route/v1/driving/$coordinates', {
@@ -46,10 +46,12 @@ class RoutingService {
 
     final coords = best['geometry']['coordinates'] as List;
     final points = coords
-        .map((c) => LatLng(
-              (c[1] as num).toDouble(), // OSRM gives [lng, lat]
-              (c[0] as num).toDouble(),
-            ))
+        .map(
+          (c) => LatLng(
+            (c[1] as num).toDouble(), // OSRM gives [lng, lat]
+            (c[0] as num).toDouble(),
+          ),
+        )
         .toList();
 
     return RouteResult(

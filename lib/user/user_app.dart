@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:rydo/core/theme/app_theme.dart';
+
 import 'map/view/map_screen.dart';
 
 class UserApp extends StatelessWidget {

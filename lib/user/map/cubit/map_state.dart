@@ -86,14 +86,14 @@ class MapState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        start,
-        startName,
-        destination,
-        destinationName,
-        route,
-        error,
-        searchStatus,
-        searchResults,
-      ];
+    status,
+    start,
+    startName,
+    destination,
+    destinationName,
+    route,
+    error,
+    searchStatus,
+    searchResults,
+  ];
 }
