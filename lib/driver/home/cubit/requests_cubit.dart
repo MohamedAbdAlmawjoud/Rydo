@@ -24,10 +24,12 @@ class RequestsCubit extends Cubit<RequestsState> {
         _all = rides;
         _emitVisible();
       },
-      onError: (_) => emit(const RequestsState(
-        online: true,
-        error: 'Could not load ride requests. Check your internet.',
-      )),
+      onError: (_) => emit(
+        const RequestsState(
+          online: true,
+          error: 'Could not load ride requests. Check your internet.',
+        ),
+      ),
     );
   }
 
@@ -46,10 +48,12 @@ class RequestsCubit extends Cubit<RequestsState> {
 
   void _emitVisible() {
     if (isClosed) return;
-    emit(RequestsState(
-      online: true,
-      rides: _all.where((r) => !_declined.contains(r.id)).toList(),
-    ));
+    emit(
+      RequestsState(
+        online: true,
+        rides: _all.where((r) => !_declined.contains(r.id)).toList(),
+      ),
+    );
   }
 
   @override

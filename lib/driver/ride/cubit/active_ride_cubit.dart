@@ -18,7 +18,7 @@ enum _SimLeg { toPickup, atPickup, trip }
 
 class ActiveRideCubit extends Cubit<ActiveRideState> {
   ActiveRideCubit(this._rides, this._location, this._routing)
-      : super(const ActiveRideState());
+    : super(const ActiveRideState());
 
   final RideService _rides;
   final LocationService _location;
@@ -118,11 +118,13 @@ class ActiveRideCubit extends Cubit<ActiveRideState> {
 
     // Ignore the result if the ride was reset meanwhile.
     if (isClosed || _rideId != ride.id) return;
-    emit(state.copyWith(
-      driverStart: start,
-      routeToPickup: routes[0],
-      tripRoute: routes[1],
-    ));
+    emit(
+      state.copyWith(
+        driverStart: start,
+        routeToPickup: routes[0],
+        tripRoute: routes[1],
+      ),
+    );
     _syncSimulation(); // the routes are here, so the car can start driving
   }
 
@@ -199,9 +201,7 @@ class ActiveRideCubit extends Cubit<ActiveRideState> {
 
   void _writeLocation(String rideId, LatLng point) {
     // Fire and forget: a missed update is replaced by the next one.
-    unawaited(
-      _rides.updateDriverLocation(rideId, point).catchError((_) {}),
-    );
+    unawaited(_rides.updateDriverLocation(rideId, point).catchError((_) {}));
   }
 
   @override

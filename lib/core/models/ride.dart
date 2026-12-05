@@ -58,17 +58,17 @@ class Ride extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        userId,
-        driverId,
-        pickup,
-        pickupName,
-        dropoff,
-        dropoffName,
-        distanceM,
-        price,
-        driverLocation,
-        status,
-        createdAt,
-      ];
+    id,
+    userId,
+    driverId,
+    pickup,
+    pickupName,
+    dropoff,
+    dropoffName,
+    distanceM,
+    price,
+    driverLocation,
+    status,
+    createdAt,
+  ];
 }

@@ -55,19 +55,19 @@ class _MapViewState extends State<_MapView> {
   }
 
   Marker _startMarker(LatLng point) => Marker(
-        point: point,
-        width: 44,
-        height: 44,
-        child: const Icon(Icons.my_location, color: AppColors.green, size: 36),
-      );
+    point: point,
+    width: 44,
+    height: 44,
+    child: const Icon(Icons.my_location, color: AppColors.green, size: 36),
+  );
 
   Marker _destinationMarker(LatLng point) => Marker(
-        point: point,
-        width: 44,
-        height: 44,
-        alignment: Alignment.topCenter, // pin tip sits on the point
-        child: const Icon(Icons.location_on, color: AppColors.red, size: 44),
-      );
+    point: point,
+    width: 44,
+    height: 44,
+    alignment: Alignment.topCenter, // pin tip sits on the point
+    child: const Icon(Icons.location_on, color: AppColors.red, size: 44),
+  );
 
   void _onMapTap(LatLng point) {
     FocusScope.of(context).unfocus();
@@ -92,16 +92,15 @@ class _MapViewState extends State<_MapView> {
     if (start == null || destination == null || route == null) return;
 
     context.read<RideCubit>().request(
-          pickup: start,
-          pickupName: state.startName ?? 'Unknown place',
-          dropoff: destination,
-          dropoffName: state.destinationName ?? 'Unknown place',
-          distanceM: route.distanceMeters,
-        );
-
-    await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const RideScreen()),
+      pickup: start,
+      pickupName: state.startName ?? 'Unknown place',
+      dropoff: destination,
+      dropoffName: state.destinationName ?? 'Unknown place',
+      distanceM: route.distanceMeters,
     );
+
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => const RideScreen()));
 
     // Back from the ride: reset the map for a new trip.
     if (!mounted) return;
@@ -271,9 +270,7 @@ class _BottomCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Location permission is needed to show where you are.',
-            ),
+            const Text('Location permission is needed to show where you are.'),
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: Geolocator.openAppSettings,

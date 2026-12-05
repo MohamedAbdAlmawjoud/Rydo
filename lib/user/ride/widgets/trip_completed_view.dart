@@ -6,7 +6,11 @@ import 'package:rydo/core/utils/formatters.dart';
 import 'package:rydo/core/widgets/place_card.dart';
 
 class TripCompletedView extends StatefulWidget {
-  const TripCompletedView({super.key, required this.ride, required this.onDone});
+  const TripCompletedView({
+    super.key,
+    required this.ride,
+    required this.onDone,
+  });
 
   final Ride ride;
   final VoidCallback onDone;
@@ -92,10 +96,7 @@ class _TripCompletedViewState extends State<TripCompletedView> {
               }),
             ),
             const Spacer(),
-            ElevatedButton(
-              onPressed: widget.onDone,
-              child: const Text('Done'),
-            ),
+            ElevatedButton(onPressed: widget.onDone, child: const Text('Done')),
           ],
         ),
       ),

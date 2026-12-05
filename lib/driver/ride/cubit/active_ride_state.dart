@@ -35,6 +35,11 @@ class ActiveRideState extends Equatable {
   }
 
   @override
-  List<Object?> get props =>
-      [accepting, ride, driverStart, routeToPickup, tripRoute];
+  List<Object?> get props => [
+    accepting,
+    ride,
+    driverStart,
+    routeToPickup,
+    tripRoute,
+  ];
 }

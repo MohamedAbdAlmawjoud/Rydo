@@ -8,7 +8,6 @@ import 'package:rydo/core/theme/app_colors.dart';
 import 'package:rydo/core/widgets/car_marker.dart';
 import 'package:rydo/core/widgets/rydo_map.dart';
 
-
 class DriverRideMap extends StatefulWidget {
   const DriverRideMap({
     super.key,
@@ -96,11 +95,7 @@ class _DriverRideMapState extends State<DriverRideMap> {
           width: 44,
           height: 44,
           alignment: Alignment.topCenter,
-          child: const Icon(
-            Icons.location_on,
-            color: AppColors.red,
-            size: 44,
-          ),
+          child: const Icon(Icons.location_on, color: AppColors.red, size: 44),
         ),
         if (car != null) carMarker(car),
       ],

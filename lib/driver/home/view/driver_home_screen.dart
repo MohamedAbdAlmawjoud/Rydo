@@ -70,9 +70,8 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
 
     switch (result) {
       case AcceptResult.success:
-        await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const ActiveRideScreen()),
-        );
+        await Navigator.of(context)
+            .push(MaterialPageRoute(builder: (_) => const ActiveRideScreen()));
       case AcceptResult.taken:
         _showMessage('This ride was already taken or cancelled.');
       case AcceptResult.error:
@@ -87,9 +86,7 @@ class _DriverHomeScreenState extends State<DriverHomeScreen> {
         children: [
           RydoMap(
             controller: _mapController,
-            markers: [
-              if (_myLocation != null) carMarker(_myLocation!),
-            ],
+            markers: [if (_myLocation != null) carMarker(_myLocation!)],
           ),
           Positioned.fill(
             child: SafeArea(
@@ -159,8 +156,9 @@ class _TopBar extends StatelessWidget {
               buildWhen: (p, c) => p.online != c.online,
               builder: (context, state) => Chip(
                 label: Text(state.online ? 'Online' : 'Offline'),
-                backgroundColor:
-                    state.online ? AppColors.green : AppColors.grey,
+                backgroundColor: state.online
+                    ? AppColors.green
+                    : AppColors.grey,
                 labelStyle: const TextStyle(color: Colors.white),
                 side: BorderSide.none,
               ),
@@ -188,8 +186,9 @@ class _BottomPanel extends StatelessWidget {
         return Card(
           elevation: 6,
           margin: EdgeInsets.zero,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: state.online

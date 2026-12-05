@@ -6,6 +6,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:rydo/core/models/ride.dart';
 import 'package:rydo/core/services/ride_service.dart';
 import 'package:rydo/core/utils/pricing.dart';
+
 import 'ride_state.dart';
 
 class RideCubit extends Cubit<RideState> {
@@ -45,7 +46,9 @@ class RideCubit extends Cubit<RideState> {
       if (isClosed) return;
 
       await _sub?.cancel();
-      _sub = _rides.watchRide(id).listen(
+      _sub = _rides
+          .watchRide(id)
+          .listen(
             (ride) => emit(RideState.active(ride)),
             onError: (_) => emit(
               const RideState.failure(
@@ -55,9 +58,11 @@ class RideCubit extends Cubit<RideState> {
           );
     } catch (_) {
       if (isClosed) return;
-      emit(const RideState.failure(
-        'Could not send your request. Check your internet and try again.',
-      ));
+      emit(
+        const RideState.failure(
+          'Could not send your request. Check your internet and try again.',
+        ),
+      );
     }
   }
 

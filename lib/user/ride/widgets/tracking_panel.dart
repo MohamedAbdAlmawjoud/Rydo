@@ -5,6 +5,7 @@ import 'package:rydo/core/models/ride_status.dart';
 import 'package:rydo/core/theme/app_colors.dart';
 import 'package:rydo/core/utils/formatters.dart';
 import 'package:rydo/core/widgets/place_card.dart';
+
 import 'driver_info_card.dart';
 
 /// Shown for accepted, arrived and in-progress rides.
@@ -15,11 +16,11 @@ class TrackingPanel extends StatelessWidget {
   final VoidCallback onCancel;
 
   String get _title => switch (ride.status) {
-        RideStatus.accepted => 'Your driver is on the way',
-        RideStatus.arrived => 'Your driver has arrived',
-        RideStatus.inProgress => 'Trip in progress',
-        _ => '',
-      };
+    RideStatus.accepted => 'Your driver is on the way',
+    RideStatus.arrived => 'Your driver has arrived',
+    RideStatus.inProgress => 'Trip in progress',
+    _ => '',
+  };
 
   @override
   Widget build(BuildContext context) {

@@ -66,7 +66,7 @@ class _RideMapViewState extends State<RideMapView> {
     }
   }
 
-    /// While searching, the camera stays centered on the pickup point
+  /// While searching, the camera stays centered on the pickup point
   /// (that is where the radar is drawn). Afterwards:
   /// - driver approaching: show the car and the pickup point
   /// - arrived / in progress: show the whole trip

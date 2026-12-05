@@ -30,9 +30,8 @@ class RideScreen extends StatelessWidget {
               curr.ride?.status == RideStatus.cancelled &&
               prev.ride?.status != RideStatus.cancelled,
           listener: (context, state) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Ride cancelled')),
-            );
+            ScaffoldMessenger.of(context)
+                .showSnackBar(const SnackBar(content: Text('Ride cancelled')));
             _close(context);
           },
           builder: (context, state) {
@@ -80,7 +79,10 @@ class RideScreen extends StatelessWidget {
                 );
 
               case RideFlow.active:
-                return _ActiveRide(ride: state.ride!, onClose: () => _close(context));
+                return _ActiveRide(
+                  ride: state.ride!,
+                  onClose: () => _close(context),
+                );
             }
           },
         ),

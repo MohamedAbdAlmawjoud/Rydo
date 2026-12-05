@@ -21,23 +21,23 @@ class RideActionPanel extends StatelessWidget {
 
     final (title, label, color, action) = switch (ride.status) {
       RideStatus.accepted => (
-          'Head to the pickup point',
-          "I've Arrived",
-          AppColors.green,
-          cubit.markArrived,
-        ),
+        'Head to the pickup point',
+        "I've Arrived",
+        AppColors.green,
+        cubit.markArrived,
+      ),
       RideStatus.arrived => (
-          'Waiting for the passenger',
-          'Start Trip',
-          AppColors.green,
-          cubit.startTrip,
-        ),
+        'Waiting for the passenger',
+        'Start Trip',
+        AppColors.green,
+        cubit.startTrip,
+      ),
       _ => (
-          'Trip in progress',
-          'Complete Trip',
-          AppColors.red,
-          cubit.completeTrip,
-        ),
+        'Trip in progress',
+        'Complete Trip',
+        AppColors.red,
+        cubit.completeTrip,
+      ),
     };
 
     return Card(

@@ -46,7 +46,8 @@ class ActiveRideScreen extends StatelessWidget {
 
             // Before pickup show the route to the passenger,
             // afterwards the trip route.
-            final route = ride.status == RideStatus.accepted &&
+            final route =
+                ride.status == RideStatus.accepted &&
                     state.routeToPickup.isNotEmpty
                 ? state.routeToPickup
                 : state.tripRoute;

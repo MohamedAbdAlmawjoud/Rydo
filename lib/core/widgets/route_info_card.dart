@@ -31,7 +31,8 @@ class RouteInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final canRequest = onRequest != null &&
+    final canRequest =
+        onRequest != null &&
         route != null &&
         !isLoading &&
         errorMessage == null;

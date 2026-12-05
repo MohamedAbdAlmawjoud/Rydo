@@ -6,7 +6,7 @@ import 'package:rydo/core/models/ride_status.dart';
 
 class RideService {
   RideService({FirebaseFirestore? firestore})
-      : _db = firestore ?? FirebaseFirestore.instance;
+    : _db = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
 
@@ -55,13 +55,13 @@ class RideService {
         .where('status', isEqualTo: RideStatus.requested.name)
         .snapshots()
         .map((snap) {
-      final rides = snap.docs.map(Ride.fromDoc).toList();
-      final now = DateTime.now();
-      rides.sort(
-        (a, b) => (b.createdAt ?? now).compareTo(a.createdAt ?? now),
-      );
-      return rides;
-    });
+          final rides = snap.docs.map(Ride.fromDoc).toList();
+          final now = DateTime.now();
+          rides.sort(
+            (a, b) => (b.createdAt ?? now).compareTo(a.createdAt ?? now),
+          );
+          return rides;
+        });
   }
 
   Future<bool> acceptRide(String rideId, String driverId) {
