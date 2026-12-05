@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "45328668736",
+    "project_id": "redo-d98b8",
+    "storage_bucket": "redo-d98b8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:45328668736:android:3f8e65addb86d9bf0927a5",
+        "android_client_info": {
+          "package_name": "com.example.rydo"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAkEnWH7UU9xSLcXMtM_EefMOpYn41DnMA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
